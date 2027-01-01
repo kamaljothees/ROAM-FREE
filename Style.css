@@ -1,0 +1,107 @@
+/* =================================
+   ROAM FREE - COMPLETE SCROLL FIX
+================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
+}
+
+/* Main content */
+
+main {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+}
+
+/* Sections */
+
+section {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: auto;
+  overflow: visible;
+  scroll-margin-top: 100px;
+}
+
+/* Header */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+/* Images and maps */
+
+img,
+iframe {
+  max-width: 100%;
+}
+
+.map,
+#map {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Report cards */
+
+.report-card {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile improvements */
+
+@media (max-width: 600px) {
+
+  html {
+    scroll-padding-top: 85px;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  main {
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  section {
+    scroll-margin-top: 85px;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+  }
+}
+
