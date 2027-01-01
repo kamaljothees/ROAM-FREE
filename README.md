@@ -56,7 +56,7 @@ Demo video is being prepared for OpenVerse Online Hackathon 2026 – Round 3.
 
 Live Demo
 
-Live demo is not available yet. The project is currently at the presentation and planning stage.
+https://coddy.tech/public/project/TRvWZxqTsRbNCDW15haq
 
 License
 
