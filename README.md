@@ -52,7 +52,7 @@ Add the actual implementation status of each feature before submission. Proposed
 
 Demo Video
 
-[Insert your demo video link here]
+Demo video is being prepared for OpenVerse Online Hackathon 2026 – Round 3.
 
 Live Demo
 
