@@ -56,7 +56,7 @@ Demo video is being prepared for OpenVerse Online Hackathon 2026 – Round 3.
 
 Live Demo
 
-[Insert your live application link here]
+Live demo is not available yet. The project is currently at the presentation and planning stage.
 
 License
 
