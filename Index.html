@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROAM FREE | Public Safety</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #172033;
+  background: #f4f7fb;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #102b46;
+  color: white;
+  padding: 15px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #54e0c0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+section {
+  padding: 55px 7%;
+  scroll-margin-top: 100px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.hero {
+  background: linear-gradient(130deg,#102b46,#176b79);
+  color: white;
+  text-align: center;
+  padding: 90px 7%;
+}
+
+.hero h1 {
+  font-size: clamp(35px,7vw,60px);
+}
+
+.hero p {
+  max-width: 650px;
+  margin: auto;
+  line-height: 1.7;
+}
+
+button {
+  background: #11b99a;
+  color: #082d2b;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #43dfbd;
+}
+
+.secondary {
+  background: white;
+  color: #102b46;
+}
+
+h2 {
+  color: #102b46;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(210px,1fr));
+  gap: 18px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 14px #00000010;
+}
+
+.card h3 {
+  color: #087e78;
+}
+
+#map {
+  width: 100%;
+  height: 380px;
+  border-radius: 12px;
+  background: #dce8e8;
+  position: relative;
+  z-index: 1;
+}
+
+form {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  max-width: 650px;
+  box-shadow: 0 3px 14px #00000010;
+}
+
+input,select,textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0 17px;
+  border: 1px solid #ccd5df;
+  border-radius: 7px;
+  font: inherit;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.report-card {
+  background: white;
+  padding: 17px;
+  border-left: 5px solid #11b99a;
+  border-radius: 8px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+#formStatus,#mapStatus {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  background: #102b46;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 12px;
+  }
+
+  nav {
+    width: 100%;
+    gap: 13px;
+  }
+
+  section {
+    padding: 40px 5%;
+  }
+
+  .hero {
+    padding: 60px 5%;
+  }
+
+  #map {
+    height: 320px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ROAM FREE</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#map-section">Map</a>
+    <a href="#report-section">Report</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+  <h1>ROAM FREE</h1>
+  <p>Smarter roads. Safer journeys.
+  A public safety platform for reporting road defects
+  and monitoring safety concerns.</p>
+
+  <button onclick="goTo('map-section')">
+    Explore Map
+  </button>
+
+  <button class="secondary"
+  onclick="goTo('report-section')">
+    Report an Issue
+  </button>
+</section>
+
+<section id="about">
+<div class="container">
+  <h2>Our Mission</h2>
+  <p>Helping communities identify road defects
+  and public safety concerns.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Road Monitoring</h3>
+      <p>Report potholes and damaged roads.</p>
+    </div>
+    <div class="card">
+      <h3>Public Safety</h3>
+      <p>Share safety concerns for review.</p>
+    </div>
+    <div class="card">
+      <h3>Live Map</h3>
+      <p>Explore reported locations.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="map-section">
+<div class="container">
+  <h2>Safety Map</h2>
+
+  <button id="locateBtn" type="button">
+    Detect My Location
+  </button>
+
+  <button id="resetBtn" class="secondary"
+  type="button">Reset Map</button>
+
+  <p id="mapStatus" aria-live="polite">
+    Loading map...
+  </p>
+
+  <div id="map"></div>
+</div>
+</section>
+
+<section id="report-section">
+<div class="container">
+  <h2>Report a Problem</h2>
+
+  <form id="reportForm">
+    <label for="type">Report category</label>
+    <select id="type" required>
+      <option value="">Select category</option>
+      <option>Pothole</option>
+      <option>Damaged Road</option>
+      <option>Street Light</option>
+      <option>Traffic Concern</option>
+      <option>Public Safety</option>
+      <option>Other</option>
+    </select>
+
+    <label for="description">Description</label>
+    <textarea id="description"
+    placeholder="Describe the problem..."
+    required></textarea>
+
+    <label for="location">Location</label>
+    <input id="location"
+    placeholder="Enter location" required>
+
+    <input id="lat" type="hidden">
+    <input id="lng" type="hidden">
+
+    <button id="formLocateBtn" type="button">
+      Use My Location
+    </button>
+
+    <button type="submit">Submit Report</button>
+
+    <p id="formStatus" aria-live="polite"></p>
+  </form>
+
+  <h2 style="margin-top:35px">Submitted Reports</h2>
+  <div id="report-list"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p>ROAM FREE | Building Safer Communities</p>
+  <p>Prototype Demonstration</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+// NAVIGATION
+function goTo(id) {
+  const section = document.getElementById(id);
+  if (!section) return;
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  if (id === "map-section" && map) {
+    setTimeout(() => map.invalidateSize(), 400);
+  }
+}
+
+// MAP
+let map = null;
+let userMarker = null;
+let reportMarkers = [];
+
+function mapStatus(message) {
+  document.getElementById("mapStatus").textContent = message;
+}
+
+function initializeMap() {
+  if (typeof L === "undefined") {
+    mapStatus("Map library unavailable. Check internet.");
+    return;
+  }
+
+  try {
+    map = L.map("map").setView([20.5937,78.9629],5);
+
+    L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+      }
+    ).addTo(map);
+
+    mapStatus("Map loaded successfully.");
+    setTimeout(() => map.invalidateSize(),500);
+
+  } catch(error) {
+    mapStatus("Unable to load map.");
+    console.error(error);
+  }
+}
+
+// LOCATION
+function detectLocation() {
+  if (!navigator.geolocation) {
+    mapStatus("Location not supported.");
+    return;
+  }
+
+  mapStatus("Requesting location permission...");
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      if (map) {
+        map.setView([lat,lng],15);
+
+        if (userMarker) map.removeLayer(userMarker);
+
+        userMarker = L.marker([lat,lng])
+          .addTo(map)
+          .bindPopup("Your location")
+          .openPopup();
+      }
+
+      document.getElementById("lat").value = lat;
+      document.getElementById("lng").value = lng;
+
+      const location = document.getElementById("location");
+
+      if (!location.value.trim()) {
+        location.value =
+          lat.toFixed(5) + ", " + lng.toFixed(5);
+      }
+
+      mapStatus("Location detected successfully.");
+    },
+    error => {
+      mapStatus(
+        error.code === 1
+        ? "Permission denied. Enter location manually."
+        : "Location unavailable. Try again."
+      );
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
+  );
+}
+
+document.getElementById("locateBtn")
+.addEventListener("click",detectLocation);
+
+document.getElementById("formLocateBtn")
+.addEventListener("click",detectLocation);
+
+document.getElementById("resetBtn")
+.addEventListener("click",() => {
+  if (map) {
+    map.setView([20.5937,78.9629],5);
+    mapStatus("Map reset.");
+  }
+});
+
+// REPORT STORAGE
+let reports = [];
+
+function loadReports() {
+  try {
+    const data = localStorage.getItem("roamFreeReports");
+    const parsed = data ? JSON.parse(data) : [];
+
+    if (Array.isArray(parsed)) {
+      reports = parsed;
+    }
+  } catch(error) {
+    console.warn("Browser storage unavailable.");
+  }
+}
+
+function saveReports() {
+  try {
+    localStorage.setItem(
+      "roamFreeReports",
+      JSON.stringify(reports)
+    );
+    return true;
+  } catch(error) {
+    return false;
+  }
+}
+
+// DISPLAY REPORTS
+function displayReports() {
+  const list = document.getElementById("report-list");
+  list.replaceChildren();
+
+  reportMarkers.forEach(marker => {
+    if (map) map.removeLayer(marker);
+  });
+
+  reportMarkers = [];
+
+  if (reports.length === 0) {
+    list.textContent = "No reports submitted yet.";
+    return;
+  }
+
+  reports.forEach(report => {
+    const card = document.createElement("div");
+    card.className = "report-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = report.type;
+
+    const description = document.createElement("p");
+    description.textContent = report.description;
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + report.location;
+
+    const date = document.createElement("small");
+    date.textContent = report.date;
+
+    card.append(heading,description,location,date);
+    list.appendChild(card);
+
+    if (map &&
+        Number.isFinite(report.lat) &&
+        Number.isFinite(report.lng)) {
+
+      const marker = L.marker([
+        report.lat,report.lng
+      ]).addTo(map);
+
+      marker.bindPopup(
+        document.createTextNode(report.type + ": " +
+        report.description).textContent
+      );
+
+      reportMarkers.push(marker);
+    }
+  });
+}
+
+// REPORT FORM
+document.getElementById("reportForm")
+.addEventListener("submit",event => {
+  event.preventDefault();
+
+  const type = document.getElementById("type").value;
+  const description =
+    document.getElementById("description").value.trim();
+  const location =
+    document.getElementById("location").value.trim();
+
+  const status = document.getElementById("formStatus");
+
+  if (!type || description.length < 5 || !location) {
+    status.textContent = "Please complete all fields.";
+    return;
+  }
+
+  const latValue = document.getElementById("lat").value;
+  const lngValue = document.getElementById("lng").value;
+
+  reports.unshift({
+    id: Date.now(),
+    type,
+    description,
+    location,
+    lat: latValue ? Number(latValue) : null,
+    lng: lngValue ? Number(lngValue) : null,
+    date: new Date().toLocaleString()
+  });
+
+  const saved = saveReports();
+
+  displayReports();
+
+  event.target.reset();
+
+  document.getElementById("lat").value = "";
+  document.getElementById("lng").value = "";
+
+  status.textContent = saved
+    ? "Report saved in this browser."
+    : "Report displayed for this session only. Browser storage is unavailable.";
+});
+
+// START
+loadReports();
+displayReports();
+initializeMap();
+
+</script>
+
+</body>
+</html>
